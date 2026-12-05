@@ -46,7 +46,7 @@ for (const n of names) {
 }
 const scenarioFile = join(root, "docs/scenarios.md");
 if (existsSync(scenarioFile)) {
-  for (const m of read(scenarioFile).matchAll(/^###\s+(S\d+)\b(.*)$/gm)) {
+  for (const m of read(scenarioFile).replace(/<!--[\s\S]*?-->/g, "").matchAll(/^###\s+(S\d+)\b(.*)$/gm)) {
     const id = m[1];
     if (!new RegExp(`test\\(\\s*["'\`]${id}\\s`).test(testText)) {
       fail(`情境 ${id}${m[2]} 沒有對應的測試`, `測試名稱用「${id} 」開頭，例如 test("${id} …", …)`);
