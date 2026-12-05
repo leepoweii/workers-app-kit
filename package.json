@@ -8,7 +8,9 @@
     "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
     "gate": "node scripts/gate.ts",
     "check": "tsc --noEmit && node scripts/gate.ts && node --test \"test/**/*.test.ts\"",
-    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote"
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
+    "workbench": "node scripts/workbench.ts",
+    "evidence": "node scripts/evidence.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

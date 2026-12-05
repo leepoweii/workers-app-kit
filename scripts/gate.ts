@@ -2,6 +2,9 @@
 import { readdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { join, relative, basename } from "node:path";
 import { pathToFileURL } from "node:url";
+import { spawnSync } from "node:child_process";
+import { checkModel, parseModel } from "./model.ts";
+import { DECISION_FILE, readDecisions } from "./decisions.ts";
 
 const root = join(import.meta.dirname, "..");
 const problems: string[] = [];
@@ -38,19 +41,51 @@ for (const f of actionFiles) {
   }
 }
 
-// 2. 每個功能都有測試，3. 每個情境都有測試
+// 2. 每個功能都有測試
 const tests = walk(join(root, "test")).filter((f) => f.endsWith(".test.ts"));
 const testText = tests.map(read).join("\n");
 for (const n of names) {
   if (!testText.includes(`"${n}"`)) fail(`功能「${n}」沒有測試`, `在 test/ 加測試，用 runAction(actions, "${n}", …) 呼叫它`);
 }
-const scenarioFile = join(root, "docs/scenarios.md");
-if (existsSync(scenarioFile)) {
-  for (const m of read(scenarioFile).replace(/<!--[\s\S]*?-->/g, "").matchAll(/^###\s+(S\d+)\b(.*)$/gm)) {
-    const id = m[1];
-    if (!new RegExp(`test\\(\\s*["'\`]${id}\\s`).test(testText)) {
-      fail(`情境 ${id}${m[2]} 沒有對應的測試`, `測試名稱用「${id} 」開頭，例如 test("${id} …", …)`);
+// 3. model.json 格式、內部一致，且每個情境都有測試
+const modelFile = join(root, "docs/model.json");
+if (!existsSync(modelFile)) {
+  fail("缺少 docs/model.json", "跟 agent 說「我想做一個 ○○」讓 app-idea 訪問後產生；格式見 scripts/model.ts");
+} else {
+  let raw: unknown;
+  try {
+    raw = JSON.parse(read(modelFile));
+  } catch (e) {
+    fail(`docs/model.json 不是合法 JSON（${(e as Error).message}）`, "檢查逗號、引號與括號是否成對");
+  }
+  if (raw !== undefined) {
+    const parsed = parseModel(raw);
+    if (!parsed.ok) {
+      for (const err of parsed.errors) fail(`docs/model.json 格式不對：${err}`, "照 scripts/model.ts 的欄位修正；欄位名稱不能多也不能少");
+    } else {
+      for (const p of checkModel(parsed.model, names)) fail(p.rule, p.fix);
+      for (const s of parsed.model.scenarios) {
+        if (!new RegExp(`test\\(\\s*["'\`]${s.id}\\s`).test(testText)) {
+          fail(`情境 ${s.id} ${s.title} 沒有對應的測試`, `測試名稱用「${s.id} 」開頭，例如 test("${s.id} …", …)`);
+        }
+      }
     }
+  }
+}
+
+// 3b. 決定紀錄只追加：已提交的舊檔不能被改、刪、改名
+const decDir = join(root, "docs/decisions");
+for (const { file, error } of readDecisions(decDir)) {
+  if (error) fail(`docs/decisions/${file} ${error}`, "決定紀錄只能由工作台寫入，不要手改；格式錯的檔案請用 git 還原");
+}
+for (const f of existsSync(decDir) ? readdirSync(decDir) : []) {
+  if (f.endsWith(".json") && !DECISION_FILE.test(f)) fail(`docs/decisions/${f} 檔名格式不對`, "決定紀錄由工作台產生，檔名像 2026-01-01T09-00-00-000Z-ab12cd.json");
+}
+const gitDiff = spawnSync("git", ["diff", "HEAD", "--name-status", "--", "docs/decisions"], { cwd: root, encoding: "utf8" });
+if (gitDiff.status === 0) {
+  for (const line of gitDiff.stdout.split("\n").filter(Boolean)) {
+    const [st, ...paths] = line.split("\t");
+    if (st !== "A") fail(`已提交的決定紀錄被${st.startsWith("D") ? "刪除" : "修改"}：${paths.join(" → ")}`, "決定紀錄只追加，用 git checkout HEAD -- docs/decisions 還原；要改決定就在工作台再留一則新的");
   }
 }
 

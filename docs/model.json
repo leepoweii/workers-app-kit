@@ -1,0 +1,17 @@
+{
+  "goal": "（訪問後填寫：這個 App 讓誰在什麼情況下少一個麻煩）",
+  "glossary": [],
+  "entities": [],
+  "rules": [],
+  "scenarios": [
+    {
+      "id": "S0",
+      "title": "打開 App 會看到 App 名稱",
+      "given": "App 剛建好，還沒有任何資料",
+      "when": "使用者打開 App",
+      "then": "看得到 App 的名稱",
+      "actions": ["hello"],
+      "kind": "normal"
+    }
+  ]
+}
