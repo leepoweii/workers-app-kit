@@ -6,6 +6,8 @@ export const esc = (s: unknown) =>
 export const pageCss = `
 main { overflow-wrap: anywhere; }
 pre { background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: var(--s3); white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: var(--s2) 0; }
+th, td { overflow-wrap: normal; word-break: keep-all; } td:last-child { overflow-wrap: anywhere; word-break: normal; }
+.table-wrap table { min-width: 460px; }
 details > summary { cursor: pointer; color: var(--ink-2); font-size: 14px; }
 dl.kv { display: grid; grid-template-columns: auto 1fr; gap: var(--s1) var(--s3); margin: var(--s2) 0; }
 dl.kv dt { color: var(--muted); font-size: 13px; } dl.kv dd { margin: 0; }

@@ -1,6 +1,6 @@
 ---
 name: build-app
-description: 假資料畫面確認後，把 App 做成真的：照 docs/scenarios.md 一個情境一個情境做，先寫測試、再寫功能（defineAction）、再接畫面，npm run check 全過才算完成。觸發：「開始做」「做成真的」「接上資料庫」「加一個功能」。
+description: 假資料畫面確認後，把 App 做成真的：照 docs/model.json 一個情境一個情境做，先寫測試、再寫功能（defineAction）、再接畫面，npm run check 全過才算完成。觸發：「開始做」「做成真的」「接上資料庫」「加一個功能」。
 ---
 
 # 照情境把 App 做出來
@@ -10,14 +10,13 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/scenario
 ## 每個情境走一輪
 
 1. **資料表**：需要新資料表或欄位，就新增 `migrations/000N_說明.sql`（接續編號，不改舊檔）。
-2. **先寫測試**（`test/<功能>.test.ts`），測試名稱用情境編號開頭：
+2. **先寫測試**（`test/<功能>.test.ts`），測試名稱用情境編號開頭。`test` 和 `runAction` 從 `./helpers/kit-test.ts` 匯入，證據頁才看得到這個測試打了哪些功能。做完功能後，把功能名稱補進該情境的 `actions`（`docs/model.json`）：
 
    ```ts
-   import { test } from "node:test";
    import assert from "node:assert/strict";
-   import { runAction } from "../src/kit.ts";
    import { actions } from "../src/actions/index.ts";
    import { testCtx } from "./helpers/db.ts";
+   import { test, runAction } from "./helpers/kit-test.ts";
 
    test("S1 報名者填表報名", async () => {
      const ctx = testCtx();
@@ -78,8 +77,9 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/scenario
 ## 全部做完
 
 1. `npm run dev`，打開 http://localhost:8787 ，自己照每個情境點一遍（包含出錯情境）。
-2. 跟使用者說：哪些情境做好了、怎麼試、還沒做的有哪些。
-3. 首頁 `public/index.html` 改成 App 真正的入口；`hello` 功能可以保留當健康檢查。
+2. `npm run evidence`，打開 `evidence/latest/index.html`（或 `npm run workbench` 看每個情境的通過狀態）給使用者看：每個情境的前提、動作、結果、通過與否，以及測試實際呼叫了哪些功能。`summary.json` 的 `ok` 不是 true 就不能說做完。
+3. 跟使用者說：哪些情境做好了、怎麼試、還沒做的有哪些。
+4. 首頁 `public/index.html` 改成 App 真正的入口；`hello` 功能可以保留當健康檢查。
 
 ## 卡住時
 
