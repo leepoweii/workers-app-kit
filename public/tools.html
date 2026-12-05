@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>操作台</title>
+<link rel="stylesheet" href="/kit.css">
+</head>
+<body>
+<main>
+  <h1>操作台</h1>
+  <p class="muted">App 的每一個功能都在這裡，依登記自動產生表單。畫面還沒做好的功能，可以先在這裡試。</p>
+  <div id="list" class="stack"></div>
+</main>
+<script type="module">
+import { act, listActions, esc } from "/kit.js";
+const list = document.querySelector("#list");
+
+function field(name, schema, required) {
+  const label = `${esc(schema.description ?? name)}${required ? "" : "（選填）"}`;
+  if (schema.enum) {
+    return `<label>${label}</label><select name="${esc(name)}">${schema.enum.map((v) => `<option>${esc(v)}</option>`).join("")}</select>`;
+  }
+  if (schema.type === "boolean") return `<label><input type="checkbox" name="${esc(name)}" style="width:auto"> ${label}</label>`;
+  const type = schema.type === "number" || schema.type === "integer" ? "number" : "text";
+  return `<label>${label}</label><input name="${esc(name)}" type="${type}" ${schema.type === "integer" ? 'step="1"' : 'step="any"'}>`;
+}
+
+function readForm(form, props) {
+  const out = {};
+  for (const [name, schema] of Object.entries(props)) {
+    const el = form.elements[name];
+    if (!el) continue;
+    if (schema.type === "boolean") out[name] = el.checked;
+    else if (el.value === "") continue;
+    else if (schema.type === "number" || schema.type === "integer") out[name] = Number(el.value);
+    else if (schema.type === "array" || schema.type === "object") out[name] = JSON.parse(el.value);
+    else out[name] = el.value;
+  }
+  return out;
+}
+
+for (const a of await listActions()) {
+  const props = a.input.properties ?? {};
+  const required = new Set(a.input.required ?? []);
+  const card = document.createElement("form");
+  card.className = "card";
+  card.innerHTML = `
+    <div class="row"><h3 style="margin:0">${esc(a.title)}</h3>
+      <span class="badge ${a.kind === "write" ? "warn" : ""}">${a.kind === "write" ? "會改資料" : "只讀"}</span>
+      <span class="muted">${esc(a.name)}</span></div>
+    <div class="stack" style="margin:12px 0">${Object.entries(props).map(([n, s]) => `<div>${field(n, s, required.has(n))}</div>`).join("")}</div>
+    <button>執行</button>
+    <pre class="muted" style="white-space:pre-wrap;margin:12px 0 0"></pre>`;
+  card.addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const out = card.querySelector("pre");
+    try {
+      out.textContent = JSON.stringify(await act(a.name, readForm(card, props)), null, 2);
+    } catch (e) {
+      out.textContent = "失敗：" + e.message;
+    }
+  });
+  list.append(card);
+}
+</script>
+</body>
+</html>

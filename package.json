@@ -1,0 +1,21 @@
+{
+  "name": "my-app",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
+    "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
+    "gate": "node scripts/gate.ts",
+    "check": "tsc --noEmit && node scripts/gate.ts && node --test \"test/**/*.test.ts\"",
+    "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "7.0.2",
+    "wrangler": "4.171.0"
+  }
+}

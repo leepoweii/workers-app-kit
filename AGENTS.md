@@ -1,0 +1,40 @@
+# 這個資料夾是一個 App
+
+用 Cloudflare Workers 做的網頁 App。使用者通常不寫程式：他用講的，你來做，他負責看畫面、說要改哪裡。
+
+## 做 App 的順序
+
+1. **想法**：先訪問使用者，寫成 `docs/idea.md` 和 `docs/scenarios.md` → skill `app-idea`
+2. **假資料畫面**：做可以點的畫面給他看，他點頭才寫真的程式 → skill `mock-pages`
+3. **做出來**：照情境一個一個做，先寫測試再寫功能 → skill `build-app`
+4. **上線**：部署到他自己的 Cloudflare 帳號 → skill `deploy`
+5. **存檔**：每完成一步就用 git 存一次 → skill `save-progress`
+
+使用者跳步驟（例如一開始就說「直接做」）也可以，但至少要有 `docs/scenarios.md` 才寫功能。
+
+## 專案規則（`npm run check` 會檢查）
+
+- 功能一律用 `defineAction` 寫在 `src/actions/`，登記在 `src/actions/index.ts`。登記了，API、操作台（`/tools.html`）就自動有。
+- 每個功能都有測試；`docs/scenarios.md` 每個情境（`### S1 …`）都有一個測試名稱用「S1 」開頭。
+- 資料庫只在功能裡讀寫。改資料表就新增下一號的 migration，不改舊的。
+- 畫面呼叫功能只用 `public/kit.js` 的 `act()`；顏色、間距只用 `public/kit.css` 的變數。
+- 錯誤要讓使用者看得懂：在功能裡 `throw new ActionError("名額已滿")`。
+
+## 回報
+
+- 說「做好了」之前，`npm run check` 要全過，並且實際打開畫面點過一次（`npm run dev` → http://localhost:8787）。
+- 用使用者聽得懂的話講結果：他會在畫面上看到什麼、要怎麼試。不要只貼程式碼。
+- 不要放真的個人資料（真名、電話、Email）當測試資料。
+
+## 檔案在哪
+
+| 位置 | 內容 |
+|------|------|
+| `docs/idea.md` | 這個 App 給誰用、每個角色要做什麼 |
+| `docs/scenarios.md` | 情境（使用者會怎麼用），測試照這份寫 |
+| `src/actions/` | 功能，一個檔案一個功能 |
+| `src/kit.ts` | defineAction、runAction（一般不用改） |
+| `migrations/` | 資料表 |
+| `public/` | 畫面；`public/mock/` 是假資料畫面 |
+| `test/` | 測試；`test/helpers/db.ts` 用本機 SQLite 模擬資料庫 |
+| `scripts/gate.ts` | 守門規則 |
