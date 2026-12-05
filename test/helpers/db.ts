@@ -34,6 +34,8 @@ export function testDb(): Db {
   };
 }
 
-export function testCtx(now = "2026-01-01T09:00:00.000Z"): Ctx {
-  return { db: testDb(), now: () => new Date(now) };
+// 同一個 db 要給一般人和管理者用時：const db = testDb(); testCtx({ db }); testCtx({ db, admin: true })
+export function testCtx(opts: { now?: string; admin?: boolean; db?: Db } = {}): Ctx {
+  const now = opts.now ?? "2026-01-01T09:00:00.000Z";
+  return { db: opts.db ?? testDb(), now: () => new Date(now), isAdmin: opts.admin ?? false };
 }

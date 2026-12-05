@@ -1,0 +1,2 @@
+# 本機用的密鑰。複製成 .dev.vars 再填值；.dev.vars 不會進 git。
+ADMIN_PASSWORD=change-me

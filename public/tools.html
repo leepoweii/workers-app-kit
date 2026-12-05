@@ -48,6 +48,7 @@ for (const a of await listActions()) {
   card.innerHTML = `
     <div class="row"><h3 style="margin:0">${esc(a.title)}</h3>
       <span class="badge ${a.kind === "write" ? "warn" : ""}">${a.kind === "write" ? "會改資料" : "只讀"}</span>
+      ${a.who === "admin" ? '<span class="badge bad">管理者</span>' : ""}
       <span class="muted">${esc(a.name)}</span></div>
     <div class="stack" style="margin:12px 0">${Object.entries(props).map(([n, s]) => `<div>${field(n, s, required.has(n))}</div>`).join("")}</div>
     <button>執行</button>

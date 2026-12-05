@@ -11,12 +11,15 @@ export interface Db {
   prepare(sql: string): Stmt;
 }
 
-export type Ctx = { db: Db; now: () => Date };
+// isAdmin：這次呼叫帶了正確的管理者密碼（ADMIN_PASSWORD）。
+export type Ctx = { db: Db; now: () => Date; isAdmin: boolean };
 
 export type ActionDef<I extends z.ZodType, O> = {
   name: string;
   title: string;
   kind: "read" | "write";
+  // 誰能用：anyone＝任何人；admin＝要管理者密碼。由 runAction 統一檢查，功能裡不用再判斷。
+  who: "anyone" | "admin";
   input: I;
   run: (input: z.infer<I>, ctx: Ctx) => Promise<O>;
 };
@@ -43,6 +46,7 @@ export async function runAction(
 ): Promise<{ status: number; body: ActionResult }> {
   const action = registry.find((a) => a.name === name);
   if (!action) return { status: 404, body: { ok: false, error: `沒有這個功能：${name}` } };
+  if (action.who === "admin" && !ctx.isAdmin) return { status: 401, body: { ok: false, error: "需要管理者密碼" } };
   const parsed = action.input.safeParse(raw ?? {});
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i: { path: PropertyKey[]; message: string }) => ({ path: i.path.map(String).join("."), message: i.message }));
@@ -61,6 +65,7 @@ export function describeActions(registry: readonly AnyAction[]) {
     name: a.name,
     title: a.title,
     kind: a.kind,
+    who: a.who,
     input: z.toJSONSchema(a.input, { unrepresentable: "any" }),
   }));
 }

@@ -41,7 +41,7 @@ npm run dev
 
 agent 自由發揮寫程式時品質不穩，照固定格式「登記」時就穩。所以：
 
-- **功能一律登記**：每個功能用 `defineAction` 宣告輸入格式（[Zod](https://zod.dev)）和要做的事，登記之後 API 和操作台（`/tools.html`）自動有。
+- **功能一律登記**：每個功能用 `defineAction` 宣告輸入格式（[Zod](https://zod.dev)）、誰能用（`who`）和要做的事，權限由 kit 統一檢查，登記之後 API 和操作台（`/tools.html`）自動有。
 - **情境先行**：`docs/scenarios.md` 的每個情境都要有測試。
 - **規則寫成檢查**：`npm run check` 會擋沒登記的功能、沒測試的情境、畫面自己寫 fetch、寫死的顏色、跳號的 migration。錯誤訊息直接寫怎麼修。
 
@@ -56,8 +56,8 @@ agent 自由發揮寫程式時品質不穩，照固定格式「登記」時就�
 
 ## 注意
 
-- 目前**沒有登入系統**。部署後拿到網址的人都能操作；可以設共用密碼（`npx wrangler secret put APP_PASSWORD`），但不要放真的個人資料。
-- 還沒有：使用者登入與權限、App 內建 AI 助理、MCP。
+- 身分只有兩種：任何人（`who: "anyone"`）和管理者（`who: "admin"`，共用一組 `ADMIN_PASSWORD`）。沒有個人帳號，不要放真的個人資料。
+- 還沒有：個人帳號登入、App 內建 AI 助理、MCP。
 
 ## 授權
 

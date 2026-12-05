@@ -4,7 +4,8 @@ import { actions } from "./actions/index.ts";
 type Env = {
   DB: Db;
   ASSETS: { fetch(req: Request): Promise<Response> };
-  APP_PASSWORD?: string;
+  // 管理者密碼：本機寫在 .dev.vars，上線用 npx wrangler secret put ADMIN_PASSWORD
+  ADMIN_PASSWORD?: string;
 };
 
 const json = (body: unknown, status = 200) =>
@@ -15,17 +16,17 @@ export default {
     const url = new URL(req.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(req);
 
-    // 沒有登入系統之前的最低防線：設了 APP_PASSWORD 就要帶密碼才能呼叫功能。
-    if (env.APP_PASSWORD && req.headers.get("x-app-password") !== env.APP_PASSWORD) {
-      return json({ ok: false, error: "需要密碼" }, 401);
-    }
-
     if (url.pathname === "/api/actions" && req.method === "GET") return json(describeActions(actions));
 
     const m = url.pathname.match(/^\/api\/actions\/([A-Za-z0-9]+)$/);
     if (m && req.method === "POST") {
       const raw = await req.json().catch(() => ({}));
-      const { status, body } = await runAction(actions, m[1], raw, { db: env.DB, now: () => new Date() });
+      const { status, body } = await runAction(actions, m[1], raw, {
+        db: env.DB,
+        now: () => new Date(),
+        // 沒設 ADMIN_PASSWORD 時沒有人是管理者：忘了設定不會變成全部公開
+        isAdmin: !!env.ADMIN_PASSWORD && req.headers.get("x-admin-password") === env.ADMIN_PASSWORD,
+      });
       return json(body, status);
     }
     return json({ ok: false, error: "找不到" }, 404);

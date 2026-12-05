@@ -39,6 +39,7 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/scenario
      name: "addSignup",
      title: "報名",
      kind: "write",
+     who: "anyone",
      input: z.object({
        name: z.string().min(1).describe("姓名"),
        phone: z.string().regex(/^09\d{8}$/, "手機號碼要是 09 開頭的 10 碼").describe("手機"),
@@ -53,6 +54,7 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/scenario
    });
    ```
 
+   - `who`：任何人都能用寫 `"anyone"`；只有管理者（主辦、幹部、店長）能用寫 `"admin"`。kit 會統一擋，功能裡不用檢查密碼。測試管理者功能用 `testCtx({ admin: true })`；同一份資料要兩種身分時先 `const db = testDb()` 再 `testCtx({ db })`、`testCtx({ db, admin: true })`，也要測一次沒帶密碼會被擋（status 401）。
    - `.describe("姓名")` 會變成操作台表單的欄位名稱，用中文。
    - 使用者會看到的錯誤用 `ActionError`，訊息講人話。
    - 時間用 `ctx.now()`，測試才能固定時間。
@@ -68,7 +70,8 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/scenario
    </script>
    ```
 
-   使用者輸入的文字放進 HTML 一定要用 `esc()`。
+   使用者輸入的文字放進 HTML 一定要用 `esc()`。管理者頁呼叫 `who: "admin"` 的功能時，`act()` 會自己跳出輸入密碼；登出用 `adminLogout()`。
+   本機要測管理者功能：建 `.dev.vars`，寫一行 `ADMIN_PASSWORD=<密碼>`（不會進 git），重開 `npm run dev`。
 7. `npm run check`，全過才往下一個情境。
 8. 每做完一兩個情境，用 `save-progress` 存檔。
 
