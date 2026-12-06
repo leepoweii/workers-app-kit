@@ -55,12 +55,14 @@ agent 自由發揮寫程式時品質不穩，照固定格式「登記」時就�
 | `npm run check` | 型別＋守門＋測試，全過才算完成 |
 | `npm run workbench` | 開工作台（只綁本機），讀模型、確認、留言 |
 | `npm run evidence` | 跑全部測試，產生證據頁到 `evidence/latest/` |
+| `npm run test:mcp` | 本機端到端測試 /mcp 的 Google 登入與工具呼叫（假的 Google） |
 | `npm run deploy` | 部署到 Cloudflare 並套用資料表 |
 
 ## 注意
 
 - 身分只有兩種：任何人（`who: "anyone"`）和管理者（`who: "admin"`，共用一組 `ADMIN_PASSWORD`）。沒有個人帳號，不要放真的個人資料。
-- 還沒有：個人帳號登入、App 內建 AI 助理、MCP。
+- `/mcp` 讓 Claude 等 AI 直接用 App 的功能：連進來要用 Google 登入，且 Email 在 `ADMIN_EMAILS` 名單裡（skill `google-login`、`connect-claude`）。
+- 還沒有：網頁畫面的個人帳號登入、App 內建 AI 助理。
 
 ## 授權
 

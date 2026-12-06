@@ -10,7 +10,8 @@
 2. **假資料畫面**：做可以點的畫面給他看，他點頭才寫真的程式 → skill `mock-pages`
 3. **做出來**：照情境一個一個做，先寫測試再寫功能；做完跑 `npm run evidence` 給他看證據頁 → skill `build-app`
 4. **上線**：部署到他自己的 Cloudflare 帳號 → skill `deploy`
-5. **存檔**：每完成一步就用 git 存一次 → skill `save-progress`
+5. **接進 Claude**：設定 Google 登入，再把 `<網址>/mcp` 加成 Claude 的自訂 connector → skill `google-login`、`connect-claude`
+6. **存檔**：每完成一步就用 git 存一次 → skill `save-progress`
 
 使用者跳步驟（例如一開始就說「直接做」）也可以，但至少要有 `docs/model.json` 才寫功能。
 
@@ -21,6 +22,7 @@
 - `docs/decisions/` 是使用者在工作台留下的確認與留言，只追加，不改不刪不手寫。
 - 資料庫只在功能裡讀寫。改資料表就新增下一號的 migration，不改舊的。
 - 畫面呼叫功能只用 `public/kit.js` 的 `act()`；顏色、間距只用 `public/kit.css` 的變數。
+- 登記好的功能同時是 API、操作台表單和 MCP 工具（`/mcp`），所以 `title` 與欄位 `.describe()` 要寫成 agent 也看得懂的說明。
 - 每個功能宣告 `who`：`"anyone"`（任何人）或 `"admin"`（要管理者密碼）。權限只靠這個欄位，功能裡不要自己判斷密碼，也不要改 `src/kit.ts` 加別種身分。
 - 錯誤要讓使用者看得懂：在功能裡 `throw new ActionError("名額已滿")`。
 
