@@ -96,18 +96,7 @@ for (const f of walk(join(root, "src")).filter((f) => f.endsWith(".ts"))) {
   if (/\.prepare\(/.test(read(f))) fail(`${rel(f)} 直接查資料庫`, "資料庫只在 src/actions/ 的功能裡讀寫");
 }
 
-// 5. 畫面只透過 act() 呼叫功能，6. 顏色只用 kit.css 的變數
-const pages = walk(join(root, "public")).filter((f) => /\.(html|js|css)$/.test(f));
-for (const f of pages) {
-  const r = rel(f);
-  if (r === "public/kit.js" || r === "public/kit.css") continue;
-  const text = read(f);
-  if (!r.startsWith("public/mock/") && /\bfetch\(/.test(text)) {
-    fail(`${r} 自己寫了 fetch`, '改用 kit.js 的 act()：import { act } from "/kit.js"');
-  }
-  const color = text.match(/(?:color|background|border|fill|stroke|shadow)[^;"'\n{}]*?(#[0-9a-fA-F]{3,8}\b|rgba?\(|hsla?\()/);
-  if (color) fail(`${r} 寫死了顏色（${color[1]}）`, "改用 kit.css 的變數，例如 var(--accent)、var(--ink-2)；要新顏色就加進 kit.css");
-}
+// 5、6. 畫面的規則（只用登記的元件、只透過 act() 呼叫功能、不寫死顏色）在 scripts/gate-ui.ts。
 
 // 7. migration 依序編號
 const migs = readdirSync(join(root, "migrations")).filter((f) => f.endsWith(".sql")).sort();

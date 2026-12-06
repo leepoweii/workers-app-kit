@@ -1,0 +1,9 @@
+/* Figtree 沒有中文字；中文接系統字型，免得 Windows 落到細明體。顏色只用主題變數。 */
+body {
+  margin: 0;
+  font-family: var(--font-family-body), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  background: var(--color-background-body);
+  color: var(--color-text-primary);
+}
+/* 手機寬度不橫向捲動：長字串（JSON、網址）允許斷行。 */
+#root { overflow-wrap: anywhere; }

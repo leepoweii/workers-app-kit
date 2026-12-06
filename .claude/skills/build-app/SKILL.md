@@ -59,17 +59,33 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/model.js
    - 時間用 `ctx.now()`，測試才能固定時間。
 4. **登記**：加進 `src/actions/index.ts` 的 `actions` 陣列。
 5. `npm test` 轉綠。
-6. **接畫面**：把 `public/mock/` 的畫面搬成正式頁（`public/<頁>.html`），拿掉 mock-banner，假資料換成 `act()`：
+6. **接畫面**：把 `web/src/mock/<頁>.tsx` 搬成正式頁 `web/src/pages/<頁>.tsx`（網址 `/<頁>`），拿掉 `MockBanner` 和 `StateSwitch`，假資料換成 `useAct()`／`act()`（從 `../kit.ts` 匯入，功能名稱、輸入、回傳都有型別檢查）：
 
-   ```html
-   <script type="module">
-   import { act, esc } from "/kit.js";
-   const rows = await act("listSignups");
-   list.innerHTML = rows.map((r) => `<tr><td>${esc(r.name)}</td></tr>`).join("");
-   </script>
+   ```tsx
+   import { useState } from "react";
+   import { Button, Page, StateView, Table, TextInput } from "../ui/index.ts";
+   import { act, useAct } from "../kit.ts";
+
+   export const title = "報名";
+
+   export default function Signup() {
+     const list = useAct("listSignups");
+     const [name, setName] = useState("");
+     return (
+       <Page title="活動報名">
+         <TextInput label="姓名" value={name} onChange={setName} />
+         <Button label="報名" variant="primary" clickAction={async () => { await act("addSignup", { name }); setName(""); list.reload(); }} />
+         <StateView state={list.state} error={list.error} empty={{ title: "還沒有人報名" }}>
+           <Table idKey="id" data={list.data ?? []} columns={[{ key: "name", header: "姓名" }]} />
+         </StateView>
+       </Page>
+     );
+   }
    ```
 
-   使用者輸入的文字放進 HTML 一定要用 `esc()`。管理者頁呼叫 `who: "admin"` 的功能時，`act()` 會自己跳出輸入密碼；登出用 `adminLogout()`。
+   - `act()` 失敗會丟出錯誤，訊息就是功能裡 `ActionError` 的字；要顯示給使用者就 `catch` 後放進 `<Banner status="error" title={e.message} />`。
+   - 畫面只用 `web/src/ui/index.ts` 的元件，不寫原生 `<button>`、`style`、色碼、`fetch`（`npm run check` 會擋）。
+   - 管理者頁呼叫 `who: "admin"` 的功能時，`act()` 會自己跳出輸入密碼；登出用 `adminLogout()`。
    本機要測管理者功能：建 `.dev.vars`，寫一行 `ADMIN_PASSWORD=<密碼>`（不會進 git），重開 `npm run dev`。
 7. `npm run check`，全過才往下一個情境。
 8. 每做完一兩個情境，用 `save-progress` 存檔。
@@ -79,7 +95,7 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/model.js
 1. `npm run dev`，打開 http://localhost:8787 ，自己照每個情境點一遍（包含出錯情境）。
 2. `npm run evidence`，打開 `evidence/latest/index.html`（或 `npm run workbench` 看每個情境的通過狀態）給使用者看：每個情境的前提、動作、結果、通過與否，以及測試實際呼叫了哪些功能。`summary.json` 的 `ok` 不是 true 就不能說做完。
 3. 跟使用者說：哪些情境做好了、怎麼試、還沒做的有哪些。
-4. 首頁 `public/index.html` 改成 App 真正的入口；`hello` 功能可以保留當健康檢查。
+4. 首頁 `web/src/pages/index.tsx` 改成 App 真正的入口；`hello` 功能可以保留當健康檢查。
 
 ## 卡住時
 

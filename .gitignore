@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 *.log
 evidence/
+# npm run build 的產物：dev／deploy／工作台／證據頁都會先重建，不進 git
+public/assets/
+public/**/*.html
+.kit/

@@ -2,21 +2,34 @@
   "name": "my-app",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=24" },
+  "engines": {
+    "node": ">=24"
+  },
   "scripts": {
     "dev": "wrangler d1 migrations apply DB --local && wrangler dev",
     "test": "node --test --test-reporter=spec \"test/**/*.test.ts\"",
-    "gate": "node scripts/gate.ts",
-    "check": "tsc --noEmit && node scripts/gate.ts && node --test \"test/**/*.test.ts\"",
+    "gate": "node scripts/gate.ts && node scripts/gate-ui.ts",
+    "check": "tsc --noEmit && tsc --noEmit -p web && node scripts/gate.ts && node scripts/gate-ui.ts && node --test \"test/**/*.test.ts\"",
     "deploy": "wrangler deploy && wrangler d1 migrations apply DB --remote",
     "workbench": "node scripts/workbench.ts",
-    "evidence": "node scripts/evidence.ts"
+    "evidence": "node scripts/evidence.ts",
+    "astryx": "astryx",
+    "build": "node scripts/build-web.ts"
   },
   "dependencies": {
+    "@astryxdesign/core": "0.7.17",
+    "@astryxdesign/theme-neutral": "0.7.17",
+    "@stylexjs/stylex": "0.19.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "zod": "4.6.7"
   },
   "devDependencies": {
+    "@astryxdesign/cli": "0.7.17",
     "@types/node": "24.19.4",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "esbuild": "0.28.2",
     "typescript": "7.0.2",
     "wrangler": "4.171.0"
   }

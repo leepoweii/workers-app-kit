@@ -20,7 +20,8 @@
 - 每個功能都有測試；`docs/model.json` 每個情境（`id: "S1"`）都有一個測試名稱用「S1 」開頭（從 `test/helpers/kit-test.ts` 匯入 `test`、`runAction`，證據頁才有功能呼叫紀錄）；每條規則至少指向一個情境；情境的 `actions` 必須是已登記的功能。
 - `docs/decisions/` 是使用者在工作台留下的確認與留言，只追加，不改不刪不手寫。
 - 資料庫只在功能裡讀寫。改資料表就新增下一號的 migration，不改舊的。
-- 畫面呼叫功能只用 `public/kit.js` 的 `act()`；顏色、間距只用 `public/kit.css` 的變數。
+- 畫面用 React 寫在 `web/src/pages/`（正式頁）和 `web/src/mock/`（假資料頁），一個檔案一頁、`export default` 一個元件，`npm run build` 產生網址。元件只從 `web/src/ui/index.ts` 匯入（Astryx 元件＋少量組合元件），不寫原生 `<button>` `<input>` `<table>`、不寫 `style`、不寫死色碼；查元件屬性用 `npx astryx component <名稱> --zh`。
+- 畫面呼叫功能只用 `web/src/kit.ts` 的 `act()`／`useAct()`，不自己寫 `fetch`。`public/` 是打包產物，不要手寫檔案進去。
 - 每個功能宣告 `who`：`"anyone"`（任何人）或 `"admin"`（要管理者密碼）。權限只靠這個欄位，功能裡不要自己判斷密碼，也不要改 `src/kit.ts` 加別種身分。
 - 錯誤要讓使用者看得懂：在功能裡 `throw new ActionError("名額已滿")`。
 
@@ -41,7 +42,10 @@
 | `src/actions/` | 功能，一個檔案一個功能 |
 | `src/kit.ts` | defineAction、runAction（一般不用改） |
 | `migrations/` | 資料表 |
-| `public/` | 畫面；`public/mock/` 是假資料畫面 |
+| `web/src/pages/`、`web/src/mock/` | 畫面（正式頁、假資料頁），一個檔案一頁 |
+| `web/src/ui/index.ts` | 畫面能用的元件（唯一入口） |
+| `web/src/kit.ts` | `act()`、`useAct()`：畫面呼叫功能 |
+| `public/` | `npm run build` 的產物（不進 git，dev／deploy 會自動重建） |
 | `test/` | 測試；`test/helpers/db.ts` 用本機 SQLite 模擬資料庫 |
-| `scripts/gate.ts` | 守門規則 |
+| `scripts/gate.ts`、`scripts/gate-ui.ts` | 守門規則（功能與模型、畫面） |
 | `scripts/workbench.ts`、`scripts/evidence.ts` | 工作台（`npm run workbench`）、證據頁（`npm run evidence`） |

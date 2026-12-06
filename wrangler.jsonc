@@ -2,6 +2,8 @@
   // name 會變成網址的一部分：https://<name>.<你的帳號>.workers.dev
   "name": "my-app",
   "main": "src/index.ts",
+  // dev／deploy 前先把 web/src 打包到 public/；改了 web/src，dev 會自動重新打包
+  "build": { "command": "npm run build", "watch_dir": "web/src" },
   "compatibility_date": "2026-12-01",
   "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
   "d1_databases": [{ "binding": "DB", "database_name": "my-app", "migrations_dir": "migrations" }]

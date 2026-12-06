@@ -14,8 +14,9 @@ export interface Db {
 // isAdmin：這次呼叫帶了正確的管理者密碼（ADMIN_PASSWORD）。
 export type Ctx = { db: Db; now: () => Date; isAdmin: boolean };
 
-export type ActionDef<I extends z.ZodType, O> = {
-  name: string;
+// N 保留功能名稱的字面型別，畫面的 act("hello", …) 才能檢查輸入與回傳。
+export type ActionDef<I extends z.ZodType, O, N extends string = string> = {
+  name: N;
   title: string;
   kind: "read" | "write";
   // 誰能用：anyone＝任何人；admin＝要管理者密碼。由 runAction 統一檢查，功能裡不用再判斷。
@@ -24,7 +25,7 @@ export type ActionDef<I extends z.ZodType, O> = {
   run: (input: z.infer<I>, ctx: Ctx) => Promise<O>;
 };
 
-export function defineAction<I extends z.ZodType, O>(def: ActionDef<I, O>): ActionDef<I, O> {
+export function defineAction<I extends z.ZodType, O, const N extends string>(def: ActionDef<I, O, N>): ActionDef<I, O, N> {
   return def;
 }
 
