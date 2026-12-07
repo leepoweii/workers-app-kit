@@ -10,7 +10,7 @@ description: 用 git 幫使用者存檔（commit）、看歷史、回到之前�
 ## 存檔
 
 1. `git status` 看改了什麼。第一次用要先設定名字：`git config user.name` 沒有值就問使用者要用什麼名字和 Email（可以用 GitHub 給的 noreply 信箱）。
-2. `git add -A` 然後 `git commit -m "<一句中文說明做了什麼>"`，例：「完成報名情境 S1、S2」。
+2. `git add -A` 然後 `git commit -m "<一句中文說明做了什麼>"`，格式：「完成<做了什麼>情境 S1、S2」。
 3. 告訴使用者存了什麼，一句話就好。
 
 不要存的：`.dev.vars`、密碼、金鑰（`.gitignore` 已經排除 `.dev.vars`）。

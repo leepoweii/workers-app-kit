@@ -22,7 +22,7 @@
 - 資料庫只在功能裡讀寫。改資料表就新增下一號的 migration，不改舊的。
 - 畫面呼叫功能只用 `public/kit.js` 的 `act()`；顏色、間距只用 `public/kit.css` 的變數。
 - 每個功能宣告 `who`：`"anyone"`（任何人）或 `"admin"`（要管理者密碼）。權限只靠這個欄位，功能裡不要自己判斷密碼，也不要改 `src/kit.ts` 加別種身分。
-- 錯誤要讓使用者看得懂：在功能裡 `throw new ActionError("名額已滿")`。
+- 錯誤要讓使用者看得懂：在功能裡 `throw new ActionError("<使用者看得懂的原因>")`。
 
 ## 回報
 

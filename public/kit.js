@@ -1,5 +1,5 @@
 // 畫面呼叫功能只走 act()，不要自己寫 fetch（npm run check 會擋）。
-// 用法：const r = await act("addSignup", { name: "王小明" });
+// 用法：const r = await act("<功能名稱>", { <欄位>: "<值>" });
 export async function act(name, input = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     const res = await fetch(`/api/actions/${name}`, {

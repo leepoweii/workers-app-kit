@@ -18,43 +18,39 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/model.js
    import { testCtx } from "./helpers/db.ts";
    import { test, runAction } from "./helpers/kit-test.ts";
 
-   test("S1 報名者填表報名", async () => {
+   test("S1 <情境標題>", async () => {
      const ctx = testCtx();
-     const r = await runAction(actions, "addSignup", { name: "王小明", phone: "0912345678" }, ctx);
+     const r = await runAction(actions, "<功能名稱>", { /* 輸入 */ }, ctx);
      assert.equal(r.status, 200);
-     const list = await runAction(actions, "listSignups", {}, ctx);
-     assert.equal((list.body as any).data.length, 1);
+     // 再用查詢功能確認結果真的寫進去了
    });
    ```
 
    跑 `npm test`，確認它**先失敗**（功能還不存在）。
-3. **寫功能** `src/actions/addSignup.ts`：
+3. **寫功能** `src/actions/<功能名稱>.ts`：
 
    ```ts
    import { z } from "zod";
    import { defineAction, ActionError } from "../kit.ts";
 
-   export const addSignup = defineAction({
-     name: "addSignup",
-     title: "報名",
+   export const <功能名稱> = defineAction({
+     name: "<功能名稱>",
+     title: "<中文名稱>",
      kind: "write",
      who: "anyone",
      input: z.object({
-       name: z.string().min(1).describe("姓名"),
-       phone: z.string().regex(/^09\d{8}$/, "手機號碼要是 09 開頭的 10 碼").describe("手機"),
+       <欄位>: z.string().min(1).describe("<中文欄位名>"),
      }),
-     async run({ name, phone }, { db, now }) {
-       const full = await db.prepare("SELECT COUNT(*) AS n FROM signups").first<{ n: number }>();
-       if ((full?.n ?? 0) >= 30) throw new ActionError("名額已滿，下次請早");
-       await db.prepare("INSERT INTO signups (name, phone, created_at) VALUES (?, ?, ?)")
-         .bind(name, phone, now().toISOString()).run();
+     async run(input, { db, now }) {
+       // 違反 docs/model.json 的規則就 throw new ActionError("<原因>")
+       // 用 db.prepare(...).bind(...).run() 寫入
        return { ok: true };
      },
    });
    ```
 
    - `who`：任何人都能用寫 `"anyone"`；只有管理者（主辦、幹部、店長）能用寫 `"admin"`。kit 會統一擋，功能裡不用檢查密碼。測試管理者功能用 `testCtx({ admin: true })`；同一份資料要兩種身分時先 `const db = testDb()` 再 `testCtx({ db })`、`testCtx({ db, admin: true })`，也要測一次沒帶密碼會被擋（status 401）。
-   - `.describe("姓名")` 會變成操作台表單的欄位名稱，用中文。
+   - `.describe("<中文欄位名>")` 會變成操作台表單的欄位名稱，用中文。
    - 使用者會看到的錯誤用 `ActionError`，訊息講人話。
    - 時間用 `ctx.now()`，測試才能固定時間。
 4. **登記**：加進 `src/actions/index.ts` 的 `actions` 陣列。
@@ -64,8 +60,8 @@ description: 假資料畫面確認後，把 App 做成真的：照 docs/model.js
    ```html
    <script type="module">
    import { act, esc } from "/kit.js";
-   const rows = await act("listSignups");
-   list.innerHTML = rows.map((r) => `<tr><td>${esc(r.name)}</td></tr>`).join("");
+   const rows = await act("<查詢功能>");
+   list.innerHTML = rows.map((r) => `<tr><td>${esc(r.<欄位>)}</td></tr>`).join("");
    </script>
    ```
 
