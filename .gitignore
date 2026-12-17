@@ -3,3 +3,7 @@ node_modules/
 .dev.vars
 *.log
 evidence/
+
+# Google OAuth 憑證檔（就是密碼）
+client_secret_*.json
+*-google-oauth.json
