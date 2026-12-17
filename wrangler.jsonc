@@ -3,6 +3,14 @@
   "name": "my-app",
   "main": "src/index.ts",
   "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/api/*"] },
-  "d1_databases": [{ "binding": "DB", "database_name": "my-app", "migrations_dir": "migrations" }]
+  // global_fetch_strictly_public：MCP 客戶端用網址當 client id 時，App 要去抓它的說明檔
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/mcp", "/authorize", "/callback", "/oauth/*", "/.well-known/*"]
+  },
+  "d1_databases": [{ "binding": "DB", "database_name": "my-app", "migrations_dir": "migrations" }],
+  // OAuth 的 token 存這裡；第一次部署會自動建立
+  "kv_namespaces": [{ "binding": "OAUTH_KV" }]
 }

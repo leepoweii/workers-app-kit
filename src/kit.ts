@@ -16,7 +16,10 @@ export type Ctx = { db: Db; now: () => Date; isAdmin: boolean };
 
 export type ActionDef<I extends z.ZodType, O> = {
   name: string;
+  // 短名稱（建議 15 字內）：畫面按鈕和 Claude 問「要不要用這個工具」時顯示這個，太長會整串塞進許可框
   title: string;
+  // 給 AI 看的完整說明：什麼時候該用、會回什麼。沒寫就用 title
+  description?: string;
   kind: "read" | "write";
   // 誰能用：anyone＝任何人；admin＝要管理者密碼。由 runAction 統一檢查，功能裡不用再判斷。
   who: "anyone" | "admin";
