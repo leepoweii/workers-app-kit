@@ -11,15 +11,23 @@ App 每個登記好的功能（`defineAction`）自動變成 MCP 工具，網址
 
 1. App 已部署（`deploy`）。
 2. Google 登入已設定（`google-login`）：打開 `<App 網址>/authorize` 不再顯示「還沒設定 Google 登入」。
-3. 功能的 `title` 和欄位的 `.describe()` 寫清楚：Claude 是讀這些來決定什麼時候用哪個工具。名稱含糊（「處理」「資料」）它就不知道該用哪個。
+3. 每個功能寫兩種說明：
+   - `title`：短名稱（15 字內，例「加班時數排行」）。Claude 問「要不要用這個工具」時顯示它，太長會整串塞進許可框。
+   - `description`：給 AI 看的完整說明，寫什麼時候該用、會回什麼。欄位用 `.describe()` 說明。名稱含糊（「處理」「資料」）Claude 就不知道該用哪個。
 
 ## 步驟（請使用者自己操作 Claude，你在旁邊說明）
 
-1. Claude（網頁版或桌面版）→ 左下角名字 → **設定** → **Connectors（連接器）** → **新增自訂連接器**。
-2. 名稱填 App 名稱；網址填 `<App 網址>/mcp`（要有 `/mcp`）。按新增。
-3. 在清單上按 **連接**：會跳到 App 的同意頁，看清楚寫的是 Claude，按「用 Google 登入並允許」，選管理者名單裡的 Google 帳號。
-4. 回到 Claude 顯示已連接。開新對話，在輸入框下方的工具選單確認這個 connector 有打開。
-5. 試一句會用到 App 的話，例：「查一下我的客戶裡上個月沒聯絡的有誰」。Claude 會問能不能用工具，按允許。
+截圖在 `images/`，可以直接給使用者看。
+
+1. Claude（桌面版或網頁版）→ **設定**（⌘,）→ **Plugins** → 右上角 **Add** → **Add custom connector**（`images/c1-add-menu.png`）。
+   - 個人帳號直接跳出對話框。
+   - 團隊帳號（Team、Enterprise）會打開組織管理頁，只有管理者（Owner、Admin）能加；加了之後整個組織都看得到，示範完可以在同一頁移除。
+2. **Server URL** 填 `<App 網址>/mcp`（要有 `/mcp`），按 **Continue**（`c2-server-url.png`）。
+3. 名稱填 App 名稱。Sign-in method 會自動偵測成 **OAuth**，OAuth client 照預設（Claude's OAuth client (CIMD)），按 **Add**（`c3-name-oauth.png`）。
+4. 回 Plugins 搜尋 App 名稱，打開它，按 **Connect**（`c4-connect.png`）。
+5. 瀏覽器打開 App 的同意頁，看清楚寫的是 Claude，按「用 Google 登入並允許」，選管理者名單裡的 Google 帳號（`c5-app-consent.png`）。
+6. 瀏覽器登入的 Claude 帳號跟桌面版不同時，會多一頁「One last check」，按 **Connect and open desktop app**，再讓瀏覽器開啟 Claude（`c6-last-check.png`）。Plugins 頁顯示 **Connected** 就好了。
+7. 開新對話，問一句會用到 App 的話，例：「查一下我的客戶裡上個月沒聯絡的有誰」。Claude 會問能不能用工具，按 **Allow once** 或 **Always allow**（`c7-allow-tool.png`、`c8-answer.png`）。
 
 ## 驗收
 
@@ -29,5 +37,5 @@ App 每個登記好的功能（`defineAction`）自動變成 MCP 工具，網址
 
 ## 常見問題
 
-- 連接後 Claude 看不到工具：確認網址結尾是 `/mcp`；App 改過功能要重新部署，Claude 那邊按 connector 的「重新整理」或斷開再連。
+- 連接後 Claude 看不到工具：確認網址結尾是 `/mcp`；App 改過功能要重新部署，Claude 那邊斷開再連（Plugins → 這個 connector → Disconnect → Connect）。
 - 想撤銷 Claude 的權限：Claude 設定裡斷開 connector；或把 Email 從 `ADMIN_EMAILS` 拿掉（立即生效）。

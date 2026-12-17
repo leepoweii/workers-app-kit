@@ -17,7 +17,7 @@ function tools(registry: readonly AnyAction[], ctx: Ctx) {
     .map((a) => ({
       name: a.name,
       title: a.title,
-      description: a.title,
+      description: a.description ?? a.title,
       inputSchema: z.toJSONSchema(a.input, { unrepresentable: "any" }),
       annotations: { title: a.title, readOnlyHint: a.kind === "read", destructiveHint: false },
     }));
